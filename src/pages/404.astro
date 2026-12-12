@@ -1,0 +1,72 @@
+---
+// The 404 page. GitHub Pages serves it, with status 404, for any URL on cerastes.dev that matches no file, except under
+// a doc site: /cerastes/ and /vlibcpp/ serve their own (Antora's 404 page). It is served at the missing URL, at any
+// depth, so every URL in it must be absolute.
+//
+// The body class status-404, the one Antora's 404 page has too, makes public/js/analytics.js report a 404 event.
+import DocLinks from '../components/DocLinks.astro';
+import Base from '../layouts/Base.astro';
+import lockup from '../assets/cerastes-lockup-on-dark.svg';
+---
+
+<Base title="Page not found — Cerastes" bodyClass="status-404">
+	<Fragment slot="head">
+		<meta name="robots" content="noindex" />
+	</Fragment>
+	<main>
+		<a class="home" href="/">
+			<img src={lockup.src} width={lockup.width} height={lockup.height} alt="Cerastes home page" />
+		</a>
+		<h1>Page not found</h1>
+		<p class="about">
+			There is no page at this address. The link may be out of date, or the page may have moved.
+		</p>
+		<DocLinks />
+		<p class="note">Or start from the <a href="/">home page</a>.</p>
+	</main>
+</Base>
+
+<style>
+	main {
+		width: 100%;
+		max-width: 36rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	.home {
+		display: block;
+		width: 100%;
+		max-width: 320px;
+	}
+
+	.home img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	h1 {
+		margin: 2rem 0 0;
+		font-size: clamp(1.5rem, 5vw, 2rem);
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.about {
+		margin-top: 1rem;
+		font-size: 1.0625rem;
+	}
+
+	.note {
+		margin-top: 1.5rem;
+		color: var(--cerastes-muted);
+		font-size: 1rem;
+	}
+</style>

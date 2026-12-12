@@ -1,4 +1,6 @@
 ---
+import DocLinks from '../components/DocLinks.astro';
+import Base from '../layouts/Base.astro';
 import lockup from '../assets/cerastes-lockup-on-dark.svg';
 
 const title = 'Cerastes — Deductive verification for C and C++';
@@ -7,20 +9,9 @@ const description =
 const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
+<Base title={title}>
+	<Fragment slot="head">
 		<meta name="description" content={description} />
-
-		<link rel="icon" href="/favicon.ico" sizes="any" />
-		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<link rel="manifest" href="/site.webmanifest" />
-		<meta name="theme-color" content="#161C2E" />
-
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content={Astro.site} />
 		<meta property="og:title" content={title} />
@@ -29,93 +20,28 @@ const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 		<meta property="og:image:width" content="1280" />
 		<meta property="og:image:height" content="640" />
 		<meta name="twitter:card" content="summary_large_image" />
-
-		<script is:inline type="module" src="/js/analytics.js"></script>
-
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
-		/>
-	</head>
-	<body>
-		<main>
-			<h1>
-				<img src={lockup.src} width={lockup.width} height={lockup.height} alt="Cerastes" />
-			</h1>
-			<p class="tagline">Deductive verification for C and C++</p>
-			<p class="about">
-				Write contracts in your C or C++ source: what a function requires, what it
-				ensures, what holds at each turn of a loop. Cerastes proves that every
-				function meets its contract on every input it allows, with no overflow, no
-				null or dangling pointer and no leak, or names the line where it cannot.
-			</p>
-			<p class="status">
-				<span class="dot" aria-hidden="true"></span>
-				In development: C first, then C++ templates
-			</p>
-			<nav class="links" aria-label="Documentation">
-				<a href="https://cerastes.dev/cerastes/doc/tutorial/index.html">
-					<span class="label">Tutorial</span>
-					<span class="hint">Learn to verify C, one idea at a time</span>
-				</a>
-				<a href="https://cerastes.dev/cerastes/doc/">
-					<span class="label">Reference</span>
-					<span class="hint">What is accepted, checked and reported</span>
-				</a>
-				<a href="https://cerastes.dev/cerastes/doc/dev/index.html">
-					<span class="label">Developer guide</span>
-					<span class="hint">Build, test and extend cerastes</span>
-				</a>
-			</nav>
-			<p class="note">
-				Follow along on <a href="https://github.com/cerastes-verifier">GitHub</a>.
-			</p>
-		</main>
-	</body>
-</html>
-
-<style is:global>
-	:root {
-		--cerastes-ink: #161c2e;
-		--cerastes-sand: #d9a44e;
-		--cerastes-sand-light: #e8c895;
-		--cerastes-sand-deep: #bd8f44;
-		--cerastes-pale: #f4ebda;
-		--cerastes-muted: #9aa3b5;
-		--cerastes-font: 'Archivo', 'Helvetica Neue', sans-serif;
-
-		color-scheme: dark;
-	}
-
-	*,
-	*::before,
-	*::after {
-		box-sizing: border-box;
-	}
-
-	html,
-	body {
-		margin: 0;
-		min-height: 100%;
-	}
-
-	body {
-		min-height: 100vh;
-		min-height: 100dvh;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		place-items: center;
-		padding: 2rem 1rem;
-		background: var(--cerastes-ink);
-		color: var(--cerastes-pale);
-		font-family: var(--cerastes-font);
-		font-weight: 400;
-		line-height: 1.5;
-		-webkit-font-smoothing: antialiased;
-	}
-</style>
+	</Fragment>
+	<main>
+		<h1>
+			<img src={lockup.src} width={lockup.width} height={lockup.height} alt="Cerastes" />
+		</h1>
+		<p class="tagline">Deductive verification for C and C++</p>
+		<p class="about">
+			Write contracts in your C or C++ source: what a function requires, what it
+			ensures, what holds at each turn of a loop. Cerastes proves that every
+			function meets its contract on every input it allows, with no overflow, no
+			null or dangling pointer and no leak, or names the line where it cannot.
+		</p>
+		<p class="status">
+			<span class="dot" aria-hidden="true"></span>
+			In development: C first, then C++ templates
+		</p>
+		<DocLinks />
+		<p class="note">
+			Follow along on <a href="https://github.com/cerastes-verifier">GitHub</a>.
+		</p>
+	</main>
+</Base>
 
 <style>
 	main {
@@ -192,57 +118,9 @@ const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 		}
 	}
 
-	.links {
-		margin-top: 2rem;
-		width: 100%;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-		gap: 0.75rem;
-	}
-
-	.links a {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		padding: 0.875rem 1rem;
-		border: 1px solid color-mix(in srgb, var(--cerastes-sand) 45%, transparent);
-		border-radius: 0.5rem;
-		text-decoration: none;
-		text-align: left;
-	}
-
-	.links a:hover {
-		border-color: var(--cerastes-sand);
-	}
-
-	.links .label {
-		font-weight: 600;
-	}
-
-	.links .hint {
-		color: var(--cerastes-muted);
-		font-size: 0.875rem;
-	}
-
 	.note {
 		margin-top: 1.5rem;
 		color: var(--cerastes-muted);
 		font-size: 1rem;
-	}
-
-	a {
-		color: var(--cerastes-sand);
-		text-underline-offset: 0.2em;
-		text-decoration-thickness: 1px;
-	}
-
-	a:hover {
-		color: var(--cerastes-sand-light);
-	}
-
-	a:focus-visible {
-		outline: 2px solid var(--cerastes-sand);
-		outline-offset: 3px;
-		border-radius: 2px;
 	}
 </style>

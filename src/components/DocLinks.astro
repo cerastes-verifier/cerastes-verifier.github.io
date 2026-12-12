@@ -1,0 +1,52 @@
+---
+// The links to cerastes's documentation, as a row of cards: on the home page and the 404 page.
+---
+
+<nav class="links" aria-label="Documentation">
+	<a href="https://cerastes.dev/cerastes/doc/tutorial/index.html">
+		<span class="label">Tutorial</span>
+		<span class="hint">Learn to verify C, one idea at a time</span>
+	</a>
+	<a href="https://cerastes.dev/cerastes/doc/">
+		<span class="label">Reference</span>
+		<span class="hint">What is accepted, checked and reported</span>
+	</a>
+	<a href="https://cerastes.dev/cerastes/doc/dev/index.html">
+		<span class="label">Developer guide</span>
+		<span class="hint">Build, test and extend cerastes</span>
+	</a>
+</nav>
+
+<style>
+	.links {
+		margin-top: 2rem;
+		width: 100%;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.75rem;
+	}
+
+	.links a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.875rem 1rem;
+		border: 1px solid color-mix(in srgb, var(--cerastes-sand) 45%, transparent);
+		border-radius: 0.5rem;
+		text-decoration: none;
+		text-align: left;
+	}
+
+	.links a:hover {
+		border-color: var(--cerastes-sand);
+	}
+
+	.label {
+		font-weight: 600;
+	}
+
+	.hint {
+		color: var(--cerastes-muted);
+		font-size: 0.875rem;
+	}
+</style>

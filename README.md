@@ -20,7 +20,10 @@ npm run preview   # serve dist/ locally
 
 | Path | Contents |
 |---|---|
-| `src/pages/index.astro` | The site's single page |
+| `src/pages/index.astro` | The home page |
+| `src/pages/404.astro` | The 404 page, which GitHub Pages serves for any missing URL outside the doc sites |
+| `src/layouts/Base.astro` | The page shell: the shared head (icons, analytics, fonts) and the global styles |
+| `src/components/DocLinks.astro` | The documentation links, as cards, on both pages |
 | `src/assets/` | Logo files imported by pages |
 | `src/pages/js/vendor/pa.js.ts` | Serves the Plausible tracker from npm at `/js/vendor/pa.js` |
 | `public/` | Files served as-is: favicons, app icons, web manifest, social preview, `js/analytics.js` |
@@ -40,6 +43,8 @@ Every page on `cerastes.dev` reports to [Plausible](https://plausible.io), as th
 The doc sites load `/js/analytics.js` from this site, so **keep that URL**: renaming or removing it silently stops analytics on every doc site. A new doc site needs only the script tag above, in its Antora UI's `partials/head-scripts.hbs`.
 
 The tracker ignores `localhost`, so the dev server sends nothing.
+
+**404s.** A page whose `<body>` has the class `status-404` also sends a `404` event, with the missing path as its `path` property, non-interactive so that a visit that lands on a missing page and leaves still counts as a bounce. This site's 404 page (`src/pages/404.astro`) has that class, and so does every doc site's, because it is what the Antora default UI's 404 layout puts there; GitHub Pages serves the doc sites' 404 pages for missing URLs under `/cerastes/` and `/vlibcpp/`. The events show in the dashboard only once the goal exists: Site Settings → Goals → Add goal → Custom event → `404`.
 
 **Names.** Ad blockers block URLs by name: EasyPrivacy and AdGuard block any URL ending in `/plausible.js`, and EasyPrivacy blocks event URLs on `stats.` and `analytics.` hosts. Keep words such as "plausible", "stats", "tracking" and "pageview" out of every analytics URL. On 2026-12-12, `/js/analytics.js`, `/js/vendor/pa.js` and `https://edge.cerastes.dev/e` passed EasyPrivacy, EasyList, uBlock filters, uBlock filters – Privacy and AdGuard Tracking Protection.
 

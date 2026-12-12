@@ -1,0 +1,96 @@
+---
+// The page shell every page of the site shares: the head (icons, analytics, fonts) and the global styles. A page adds
+// its own head elements (description, social cards) in the "head" slot.
+interface Props {
+	title: string;
+	/** "status-404" on the 404 page: public/js/analytics.js reports a page whose body has that class as a 404 event. */
+	bodyClass?: string;
+}
+
+const { title, bodyClass } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<slot name="head" />
+
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<meta name="theme-color" content="#161C2E" />
+
+		<script is:inline type="module" src="/js/analytics.js"></script>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
+		/>
+	</head>
+	<body class={bodyClass}>
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--cerastes-ink: #161c2e;
+		--cerastes-sand: #d9a44e;
+		--cerastes-sand-light: #e8c895;
+		--cerastes-sand-deep: #bd8f44;
+		--cerastes-pale: #f4ebda;
+		--cerastes-muted: #9aa3b5;
+		--cerastes-font: 'Archivo', 'Helvetica Neue', sans-serif;
+
+		color-scheme: dark;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html,
+	body {
+		margin: 0;
+		min-height: 100%;
+	}
+
+	body {
+		min-height: 100vh;
+		min-height: 100dvh;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		place-items: center;
+		padding: 2rem 1rem;
+		background: var(--cerastes-ink);
+		color: var(--cerastes-pale);
+		font-family: var(--cerastes-font);
+		font-weight: 400;
+		line-height: 1.5;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	a {
+		color: var(--cerastes-sand);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+	}
+
+	a:hover {
+		color: var(--cerastes-sand-light);
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--cerastes-sand);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+</style>
