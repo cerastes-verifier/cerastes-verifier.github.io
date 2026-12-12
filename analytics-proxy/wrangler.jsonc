@@ -1,0 +1,11 @@
+// Cloudflare Worker that forwards Plausible Analytics events (index.js). Deploy: see README.md, "Analytics".
+{
+	"name": "cerastes-analytics-proxy",
+	"main": "index.js",
+	"compatibility_date": "2026-12-01",
+	// Served only at https://edge.cerastes.dev. A Custom Domain, not a route: Cloudflare creates the DNS record and the
+	// certificate for it, and cerastes.dev itself stays DNS-only, pointing at GitHub Pages.
+	"routes": [{ "pattern": "edge.cerastes.dev", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false
+}

@@ -6,7 +6,7 @@
 // The doc sites are built in other repositories and depend on this URL: keep it.
 //
 // domain must be the site's domain exactly as it is entered in the Plausible dashboard.
-import { init } from './plausible.js';
+import { init } from './vendor/pa.js';
 
 init({
 	domain: 'cerastes.dev',

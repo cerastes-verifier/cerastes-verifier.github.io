@@ -22,8 +22,9 @@ npm run preview   # serve dist/ locally
 |---|---|
 | `src/pages/index.astro` | The site's single page |
 | `src/assets/` | Logo files imported by pages |
-| `src/pages/js/plausible.js.ts` | Serves the Plausible tracker from npm at `/js/plausible.js` |
+| `src/pages/js/vendor/pa.js.ts` | Serves the Plausible tracker from npm at `/js/vendor/pa.js` |
 | `public/` | Files served as-is: favicons, app icons, web manifest, social preview, `js/analytics.js` |
+| `analytics-proxy/` | The Cloudflare Worker that forwards analytics events to Plausible (not part of the site) |
 
 ## Analytics
 
@@ -34,11 +35,33 @@ Every page on `cerastes.dev` reports to [Plausible](https://plausible.io), as th
 ```
 
 - `public/js/analytics.js` calls `init()` with the site's options. `domain` must be the site's domain exactly as it is entered in the Plausible dashboard.
-- `/js/plausible.js` is the tracker, `@plausible-analytics/tracker` from npm, served unchanged by `src/pages/js/plausible.js.ts`. Dependabot updates it with the other dependencies.
+- It imports the tracker, `/js/vendor/pa.js`: `@plausible-analytics/tracker` from npm, served unchanged by `src/pages/js/vendor/pa.js.ts`. Dependabot updates it with the other dependencies.
 
-The doc sites load these files from this site, so **keep both URLs**: renaming or removing them silently stops analytics on every doc site. A new doc site needs only the script tag above, in its Antora UI's `partials/head-scripts.hbs`.
+The doc sites load `/js/analytics.js` from this site, so **keep that URL**: renaming or removing it silently stops analytics on every doc site. A new doc site needs only the script tag above, in its Antora UI's `partials/head-scripts.hbs`.
 
 The tracker ignores `localhost`, so the dev server sends nothing.
+
+**Names.** Ad blockers block URLs by name: EasyPrivacy and AdGuard block any URL ending in `/plausible.js`, and EasyPrivacy blocks event URLs on `stats.` and `analytics.` hosts. Keep words such as "plausible", "stats", "tracking" and "pageview" out of every analytics URL. On 2026-12-12, `/js/analytics.js`, `/js/vendor/pa.js` and `https://edge.cerastes.dev/e` passed EasyPrivacy, EasyList, uBlock filters, uBlock filters – Privacy and AdGuard Tracking Protection.
+
+### Event proxy (`analytics-proxy/`)
+
+The common blocklists block `plausible.io` itself, and GitHub Pages cannot forward requests. So a Cloudflare Worker at `https://edge.cerastes.dev/e` takes the events and passes them on to Plausible's event API, as [Plausible's proxy guide](https://plausible.io/docs/proxy/introduction) describes: with the browser's headers, minus `Cookie` and `Authorization`, and with the visitor's IP address, which Plausible needs to count unique visitors. It is a Workers Custom Domain, so `cerastes.dev` itself stays DNS-only on GitHub Pages. It fits in Cloudflare's free plan.
+
+Cloudflare deploys it, not GitHub Actions: the Worker `cerastes-analytics-proxy` (its name must match `name` in `analytics-proxy/wrangler.jsonc`) is connected to this repository with Workers Builds. A push to `main` that changes `analytics-proxy/` runs its deploy command, `npx wrangler deploy --config analytics-proxy/wrangler.jsonc`, with no build command. To deploy by hand instead, from a Cloudflare login that can edit the `cerastes.dev` zone:
+
+```sh
+npx wrangler@4 login     # once per machine
+npx wrangler@4 deploy --config analytics-proxy/wrangler.jsonc
+```
+
+Then check it. A request with `X-Debug-Request: true` is not recorded; Plausible answers it with the IP address it sees:
+
+```sh
+curl -si https://edge.cerastes.dev/e -H 'Content-Type: text/plain' -H 'X-Debug-Request: true' \
+  -A 'Mozilla/5.0 (X11; Linux x86_64)' -d '{"n":"pageview","u":"https://cerastes.dev/","d":"cerastes.dev"}'
+```
+
+That address must be your own (compare `ip=` in `https://www.cloudflare.com/cdn-cgi/trace`), not a Cloudflare one: from a Cloudflare address, Plausible drops every event. Plausible answers a dropped event `202`, like a counted one, with an `x-plausible-dropped: 1` header.
 
 ## Deployment
 
