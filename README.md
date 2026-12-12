@@ -34,7 +34,7 @@ Every page on `cerastes.dev` reports to [Plausible](https://plausible.io), as th
 <script type="module" src="/js/analytics.js"></script>
 ```
 
-- `public/js/analytics.js` calls `init()` with the site's options. `domain` must be the site's domain exactly as it is entered in the Plausible dashboard.
+- `public/js/analytics.js` calls `init()` with the site's options. `domain` must be the site's domain exactly as it is entered in the Plausible dashboard. `endpoint` sends the events to the event proxy below instead of to `plausible.io`.
 - It imports the tracker, `/js/vendor/pa.js`: `@plausible-analytics/tracker` from npm, served unchanged by `src/pages/js/vendor/pa.js.ts`. Dependabot updates it with the other dependencies.
 
 The doc sites load `/js/analytics.js` from this site, so **keep that URL**: renaming or removing it silently stops analytics on every doc site. A new doc site needs only the script tag above, in its Antora UI's `partials/head-scripts.hbs`.
