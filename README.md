@@ -22,7 +22,23 @@ npm run preview   # serve dist/ locally
 |---|---|
 | `src/pages/index.astro` | The site's single page |
 | `src/assets/` | Logo files imported by pages |
-| `public/` | Files served as-is: favicons, app icons, web manifest, social preview |
+| `src/pages/js/plausible.js.ts` | Serves the Plausible tracker from npm at `/js/plausible.js` |
+| `public/` | Files served as-is: favicons, app icons, web manifest, social preview, `js/analytics.js` |
+
+## Analytics
+
+Every page on `cerastes.dev` reports to [Plausible](https://plausible.io), as the one Plausible site `cerastes.dev`. That covers this site and the documentation sites served below it (`/cerastes/doc/`, `/vlibcpp/doc/`, ...), each of which is built in its own repository. Every page loads the same script:
+
+```html
+<script type="module" src="/js/analytics.js"></script>
+```
+
+- `public/js/analytics.js` calls `init()` with the site's options. `domain` must be the site's domain exactly as it is entered in the Plausible dashboard.
+- `/js/plausible.js` is the tracker, `@plausible-analytics/tracker` from npm, served unchanged by `src/pages/js/plausible.js.ts`. Dependabot updates it with the other dependencies.
+
+The doc sites load these files from this site, so **keep both URLs**: renaming or removing them silently stops analytics on every doc site. A new doc site needs only the script tag above, in its Antora UI's `partials/head-scripts.hbs`.
+
+The tracker ignores `localhost`, so the dev server sends nothing.
 
 ## Deployment
 
