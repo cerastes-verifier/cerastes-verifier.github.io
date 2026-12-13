@@ -36,6 +36,7 @@ npm run preview   # serve dist/ locally
 - **The home page** carries what search results show: the `<title>` and meta description, a canonical URL, Open Graph tags for link previews, and schema.org structured data (JSON-LD) naming the site, its publisher and the software. The comments in `src/pages/index.astro` give the length limits. Check the structured data with the [Schema Markup Validator](https://validator.schema.org/) after changing it. Its node for the software is `SoftwareSourceCode`, not `SoftwareApplication`: Google treats the latter as an app listing, and reports it as an error without a price and ratings.
 - **Links to the docs** use each page's canonical URL, such as `/cerastes/doc/overview.html`, not `/cerastes/doc/`, which is a redirect page marked `noindex`.
 - **The 404 page** is marked `noindex` and has no canonical URL, because GitHub Pages serves it at every missing address.
+- **Doc pages** get their search title and description in their own repository: each page's `:description:` attribute, an optional `:page-head-title:`, and `site.title` in the playbook, which ends every other page's title (`doc/ui/supplemental/partials/head-title.hbs`).
 
 In Google Search Console, submit `https://cerastes.dev/sitemap-index.xml` under Sitemaps.
 
