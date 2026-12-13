@@ -3,40 +3,192 @@ import DocLinks from '../components/DocLinks.astro';
 import Base from '../layouts/Base.astro';
 import lockup from '../assets/cerastes-lockup-on-dark.svg';
 
-const title = 'Cerastes — Deductive verification for C and C++';
+// Search engines show the title and description in their results: keep the title under about 60 characters and the
+// description under about 155, and keep "formal verification" and "C and C++" in both, the words people search for.
+const title = 'Cerastes — Deductive formal verification for C and C++';
 const description =
-	'Cerastes is a deductive verifier for C and C++: write contracts in your source, and it proves every function meets them or names the line where it cannot.';
+	'Formal verification for C and C++: write contracts in your source, and Cerastes proves every function meets them, with no overflow, invalid pointer or leak.';
+const canonical = new URL('/', Astro.site);
 const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
+const docs = 'https://cerastes.dev/cerastes/doc/';
+
+// Structured data (schema.org, as JSON-LD): tells search engines that the site is named Cerastes (the name Google shows
+// above the result), who publishes it and that it describes a piece of software.
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			'@id': 'https://cerastes.dev/#website',
+			url: 'https://cerastes.dev/',
+			name: 'Cerastes',
+			description,
+			inLanguage: 'en',
+			publisher: { '@id': 'https://cerastes.dev/#organization' },
+		},
+		{
+			'@type': 'Organization',
+			'@id': 'https://cerastes.dev/#organization',
+			name: 'Cerastes',
+			url: 'https://cerastes.dev/',
+			logo: 'https://cerastes.dev/icon-512.png',
+			sameAs: ['https://github.com/cerastes-verifier'],
+		},
+		{
+			// Not SoftwareApplication: Google treats that as an app listing, which must have a price and ratings.
+			'@type': 'SoftwareSourceCode',
+			'@id': 'https://cerastes.dev/#software',
+			name: 'Cerastes',
+			alternateName: 'cerastes',
+			description:
+				'A deductive verifier for C and C++. It proves that every function meets the contract written in its source (preconditions, postconditions, loop invariants) on every input the contract allows, with no integer overflow, invalid pointer or memory leak.',
+			url: 'https://cerastes.dev/',
+			codeRepository: 'https://github.com/cerastes-verifier/cerastes',
+			image: socialImage.href,
+			keywords:
+				'formal verification, deductive verification, program verification, C, C++, contracts, preconditions, postconditions, loop invariants, memory safety, integer overflow, undefined behavior, Viper, Z3',
+			license: 'https://github.com/cerastes-verifier/cerastes/blob/main/LICENSE.txt',
+			isAccessibleForFree: true,
+			publisher: { '@id': 'https://cerastes.dev/#organization' },
+			sameAs: ['https://github.com/cerastes-verifier/cerastes'],
+		},
+	],
+};
 ---
 
 <Base title={title}>
 	<Fragment slot="head">
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
 		<meta property="og:type" content="website" />
-		<meta property="og:url" content={Astro.site} />
+		<meta property="og:site_name" content="Cerastes" />
+		<meta property="og:url" content={canonical} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={socialImage} />
 		<meta property="og:image:width" content="1280" />
 		<meta property="og:image:height" content="640" />
+		<meta property="og:image:alt" content="Cerastes: deductive verification for C and C++" />
 		<meta name="twitter:card" content="summary_large_image" />
+		<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 	</Fragment>
 	<main>
-		<h1>
-			<img src={lockup.src} width={lockup.width} height={lockup.height} alt="Cerastes" />
-		</h1>
-		<p class="tagline">Deductive verification for C and C++</p>
-		<p class="about">
-			Write contracts in your C or C++ source: what a function requires, what it
-			ensures, what holds at each turn of a loop. Cerastes proves that every
-			function meets its contract on every input it allows, with no overflow, no
-			null or dangling pointer and no leak, or names the line where it cannot.
-		</p>
-		<p class="status">
-			<span class="dot" aria-hidden="true"></span>
-			In development: C first, then C++ templates
-		</p>
-		<DocLinks />
+		<header class="hero">
+			<h1>
+				<img src={lockup.src} width={lockup.width} height={lockup.height} alt="Cerastes" />
+				<span class="tagline">Deductive verification for C and C++</span>
+			</h1>
+			<p class="about">
+				Write contracts in your C or C++ source: what a function requires, what it
+				ensures, what holds at each turn of a loop. Cerastes proves that every
+				function meets its contract on every input it allows, with no overflow, no
+				null or dangling pointer and no leak, or names the line where it cannot.
+			</p>
+			<p class="status">
+				<span class="dot" aria-hidden="true"></span>
+				In development: C first, then C++ templates
+			</p>
+			<DocLinks />
+		</header>
+
+		<section aria-labelledby="contracts">
+			<h2 id="contracts">Contracts in your C and C++ source</h2>
+			<p>
+				A contract goes between a function's parameter list and its body:
+				preconditions with <code>CERASTES_REQUIRES</code>, postconditions with <code>CERASTES_ENSURES</code>,
+				and, inside the body, loop invariants, termination measures and checks. The macros come from <code>&lt;cerastes.h&gt;</code>, and an
+				ordinary compiler sees nothing there, so the same source still builds as before.
+			</p>
+			<pre><code>{`#include <cerastes.h>
+#include <limits.h>
+
+int abs_value(int x)
+    CERASTES_REQUIRES(x != INT_MIN)
+    CERASTES_ENSURES(r, r >= 0 && (r == x || r == -x))
+{
+  if (x < 0) {
+    return -x;
+  }
+  return x;
+}
+
+int distance_from_zero(void)
+    CERASTES_ENSURES(r, r == 5)
+{
+  return abs_value(-5);
+}`}</code></pre>
+			<pre class="output"><code>{`$ cerastes verify first_proof_abs.c
+first_proof_abs.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)`}</code></pre>
+			<p>
+				Cerastes considered every <code>int</code> at once. Without the precondition it
+				reports <code>error: overflow: negating the smallest value of `int` overflows</code>,
+				because <code>-INT_MIN</code> is undefined behaviour in C. The caller is verified
+				too: Cerastes checks that <code>-5</code> meets the precondition, and knows only
+				what the postcondition promises.
+				The tutorial's <a href={`${docs}tutorial/first-proof.html`}>first proof</a> walks through this example.
+			</p>
+		</section>
+
+		<section aria-labelledby="guarantees">
+			<h2 id="guarantees">What a verified function guarantees</h2>
+			<p>On every input its precondition allows, a verified function terminates and meets its contract, and nothing in it:</p>
+			<ul>
+				<li>
+					overflows, signed or unsigned, or divides by zero
+					(<a href={`${docs}integer-semantics.html`}>integer semantics</a>);
+				</li>
+				<li>reads a value it never wrote;</li>
+				<li>
+					touches memory it does not own: no null, dangling or out-of-bounds pointer
+					(<a href={`${docs}memory.html`}>memory and ownership</a>);
+				</li>
+				<li>leaks what it allocates with <code>malloc</code> or <code>calloc</code>.</li>
+			</ul>
+			<p>
+				Each call is checked against the callee's contract. Whatever Cerastes cannot
+				verify is rejected with a diagnostic at its line, never approximated, and every
+				failure is reported at a line of your source with a category and a note
+				(<a href={`${docs}error-messages.html`}>error messages</a>).
+			</p>
+		</section>
+
+		<section aria-labelledby="how">
+			<h2 id="how">How Cerastes verifies C and C++</h2>
+			<p>
+				Cerastes is a deductive verifier, a kind of formal verification tool: rather than
+				run your program on some inputs, it proves the contracts for all of them. The EDG
+				front end parses C23 and <span class="nowrap">C++20</span> and the annotations. Cerastes translates the program
+				and its contracts into Viper, a verification language, and the Silicon verifier,
+				using the Z3 SMT solver, proves each check. Failures come back as lines of your
+				C or C++ source, not of generated code
+				(<a href={`${docs}dev/architecture.html`}>architecture</a>).
+			</p>
+		</section>
+
+		<section aria-labelledby="status">
+			<h2 id="status">What Cerastes verifies today</h2>
+			<p>
+				Cerastes is in development, and C comes first. In C23 and <span class="nowrap">C++20</span> it verifies
+				integer arithmetic, control flow with loop invariants and termination measures,
+				calls, pointers and ownership, C structures, arrays of scalars, and heap memory
+				from <code>malloc</code> and <code>free</code>. Floating point, references, classes and
+				templates are rejected for now (<a href={`${docs}verifying.html`}>verifying a program</a>).
+			</p>
+			<p>
+				The goal for C++ is to verify templates generically: to prove a function template
+				once, against what its template parameters are required to provide, so that the
+				result holds for every instantiation that meets those requirements. <a href="https://cerastes.dev/vlibcpp/doc/overview.html">vlibcpp</a>,
+				a C++
+				standard library whose functions carry Cerastes contracts, is being written
+				alongside.
+			</p>
+			<p>
+				Cerastes is open source, under the Apache License v2.0 with LLVM Exceptions. It
+				builds from source on macOS (Apple silicon) and Linux (x86-64), and runs on
+				Windows under WSL 2 (<a href={`${docs}installation.html`}>installation</a>).
+			</p>
+		</section>
+
 		<p class="note">
 			Follow along on <a href="https://github.com/cerastes-verifier">GitHub</a>.
 		</p>
@@ -50,12 +202,21 @@ const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+	}
+
+	.hero {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		text-align: center;
 	}
 
 	h1 {
 		margin: 0;
 		width: 100%;
+		font-size: inherit;
+		font-weight: inherit;
 	}
 
 	h1 img {
@@ -71,6 +232,7 @@ const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 	}
 
 	.tagline {
+		display: block;
 		margin-top: 0.5rem;
 		font-size: clamp(1.125rem, 4vw, 1.5rem);
 	}
@@ -118,9 +280,68 @@ const socialImage = new URL('/cerastes-social-preview.png', Astro.site);
 		}
 	}
 
+	section {
+		width: 100%;
+		margin-top: 3rem;
+		text-align: left;
+		font-size: 1.0625rem;
+	}
+
+	section > * + * {
+		margin-top: 1rem;
+	}
+
+	h2 {
+		margin: 0;
+		color: var(--cerastes-sand);
+		font-size: 1.25rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	ul {
+		margin-bottom: 0;
+		padding-left: 1.25rem;
+	}
+
+	li + li {
+		margin-top: 0.375rem;
+	}
+
+	code {
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+		font-size: 0.875em;
+	}
+
+	pre {
+		margin-bottom: 0;
+		padding: 0.875rem 1rem;
+		overflow-x: auto;
+		border: 1px solid color-mix(in srgb, var(--cerastes-sand) 25%, transparent);
+		border-radius: 0.5rem;
+		background: color-mix(in srgb, var(--cerastes-pale) 4%, var(--cerastes-ink));
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	pre code {
+		font-size: inherit;
+	}
+
+	/* The tool's output wraps instead of scrolling: its one line is long. */
+	pre.output {
+		white-space: pre-wrap;
+		color: var(--cerastes-muted);
+	}
+
+	.nowrap {
+		white-space: nowrap;
+	}
+
 	.note {
-		margin-top: 1.5rem;
+		margin-top: 3rem;
 		color: var(--cerastes-muted);
 		font-size: 1rem;
+		text-align: center;
 	}
 </style>

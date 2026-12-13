@@ -1,0 +1,7 @@
+# robots.txt for all of cerastes.dev: this file is the only one crawlers read, so it also covers the doc sites
+# (/cerastes/doc/, /vlibcpp/doc/, ...), which are built in their own repositories. Everything may be crawled.
+User-agent: *
+Allow: /
+
+# The index lists this site's sitemap and every doc site's (astro.config.mjs).
+Sitemap: https://cerastes.dev/sitemap-index.xml

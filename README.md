@@ -26,8 +26,18 @@ npm run preview   # serve dist/ locally
 | `src/components/DocLinks.astro` | The documentation links, as cards, on both pages |
 | `src/assets/` | Logo files imported by pages |
 | `src/pages/js/vendor/pa.js.ts` | Serves the Plausible tracker from npm at `/js/vendor/pa.js` |
-| `public/` | Files served as-is: favicons, app icons, web manifest, social preview, `js/analytics.js` |
+| `public/` | Files served as-is: favicons, app icons, web manifest, social preview, `robots.txt`, `js/analytics.js` |
 | `analytics-proxy/` | The Cloudflare Worker that forwards analytics events to Plausible (not part of the site) |
+
+## Search engines
+
+- **`public/robots.txt`** is the only robots file crawlers read for `cerastes.dev`, so it covers the doc sites too. It allows everything, and it names the sitemap index.
+- **`/sitemap-index.xml`** is written at build time by `@astrojs/sitemap` (`astro.config.mjs`). It lists this site's pages, without the 404 page, and the sitemaps that Antora writes for each doc site (`/cerastes/doc/sitemap.xml`, `/vlibcpp/doc/sitemap.xml`). **A new doc site needs its sitemap added to `customSitemaps`**, or search engines will find its pages only through links.
+- **The home page** carries what search results show: the `<title>` and meta description, a canonical URL, Open Graph tags for link previews, and schema.org structured data (JSON-LD) naming the site, its publisher and the software. The comments in `src/pages/index.astro` give the length limits. Check the structured data with the [Schema Markup Validator](https://validator.schema.org/) after changing it. Its node for the software is `SoftwareSourceCode`, not `SoftwareApplication`: Google treats the latter as an app listing, and reports it as an error without a price and ratings.
+- **Links to the docs** use each page's canonical URL, such as `/cerastes/doc/overview.html`, not `/cerastes/doc/`, which is a redirect page marked `noindex`.
+- **The 404 page** is marked `noindex` and has no canonical URL, because GitHub Pages serves it at every missing address.
+
+In Google Search Console, submit `https://cerastes.dev/sitemap-index.xml` under Sitemaps.
 
 ## Analytics
 
