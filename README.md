@@ -37,8 +37,11 @@ npm run preview   # serve dist/ locally
 - **Links to the docs** use each page's canonical URL, such as `/cerastes/doc/overview.html`, not `/cerastes/doc/`, which is a redirect page marked `noindex`.
 - **The 404 page** is marked `noindex` and has no canonical URL, because GitHub Pages serves it at every missing address.
 - **Doc pages** get their search title and description in their own repository: each page's `:description:` attribute, an optional `:page-head-title:`, and `site.title` in the playbook, which ends every other page's title (`doc/ui/supplemental/partials/head-title.hbs`).
+- **Every doc site's repository must enforce HTTPS** (Settings → Pages → Enforce HTTPS). The doc sites share this site's domain and certificate, but the setting is per repository: without it, a doc site also answers on `http://` with a 200 instead of a redirect, and Search Console lists its `http://` pages as "Alternate page with proper canonical tag". To check a repository: `gh api repos/cerastes-verifier/<repo>/pages --jq .https_enforced`.
 
 In Google Search Console, submit `https://cerastes.dev/sitemap-index.xml` under Sitemaps.
+
+Search Console's "Page with redirect" list always holds `http://cerastes.dev/`, `http://www.cerastes.dev/` and `https://www.cerastes.dev/`. That is expected: GitHub Pages sends each of them, with a 301, to `https://cerastes.dev/`, and Google indexes only that URL. Validating a fix for them will fail, since they are meant to stay redirects.
 
 ## Analytics
 
